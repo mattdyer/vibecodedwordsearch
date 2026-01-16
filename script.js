@@ -79,6 +79,7 @@ class WordSearchGame {
         this.foundWords = [];
         this.selectedCells = [];
         this.isSelecting = false;
+        this.selectionStart = null;
     }
     
     selectRandomWords() {
@@ -237,45 +238,83 @@ class WordSearchGame {
     startSelection(row, col) {
         this.isSelecting = true;
         this.selectedCells = [{ row, col }];
+        this.selectionStart = { row, col };
         this.updateSelectionDisplay();
     }
     
     continueSelection(row, col) {
-        const lastCell = this.selectedCells[this.selectedCells.length - 1];
-        
-        if (this.isValidSelection(lastCell, { row, col })) {
-            const existingIndex = this.selectedCells.findIndex(
-                cell => cell.row === row && cell.col === col
-            );
-            
-            if (existingIndex === -1) {
-                this.selectedCells.push({ row, col });
-            } else {
-                this.selectedCells = this.selectedCells.slice(0, existingIndex + 1);
-            }
-            
-            this.updateSelectionDisplay();
-        }
+        this.selectedCells = this.getSnappedSelection(this.selectionStart, { row, col });
+        this.updateSelectionDisplay();
     }
     
-    isValidSelection(from, to) {
-        const rowDiff = to.row - from.row;
-        const colDiff = to.col - from.col;
+    getSnappedSelection(start, end) {
+        const rowDiff = end.row - start.row;
+        const colDiff = end.col - start.col;
         
-        if (this.selectedCells.length === 1) {
-            return true;
+        // Determine the direction to snap to
+        let direction = { row: 0, col: 0 };
+        
+        if (Math.abs(rowDiff) === 0 && Math.abs(colDiff) > 0) {
+            // Horizontal
+            direction.row = 0;
+            direction.col = colDiff > 0 ? 1 : -1;
+        } else if (Math.abs(colDiff) === 0 && Math.abs(rowDiff) > 0) {
+            // Vertical
+            direction.row = rowDiff > 0 ? 1 : -1;
+            direction.col = 0;
+        } else if (Math.abs(rowDiff) === Math.abs(colDiff) && Math.abs(rowDiff) > 0) {
+            // Diagonal
+            direction.row = rowDiff > 0 ? 1 : -1;
+            direction.col = colDiff > 0 ? 1 : -1;
+        } else {
+            // Not in a straight line - find the closest valid direction
+            const rowRatio = Math.abs(rowDiff) / Math.max(Math.abs(rowDiff), Math.abs(colDiff));
+            const colRatio = Math.abs(colDiff) / Math.max(Math.abs(rowDiff), Math.abs(colDiff));
+            
+            if (rowRatio > 0.8) {
+                // Mostly vertical
+                direction.row = rowDiff > 0 ? 1 : -1;
+                direction.col = 0;
+            } else if (colRatio > 0.8) {
+                // Mostly horizontal
+                direction.row = 0;
+                direction.col = colDiff > 0 ? 1 : -1;
+            } else {
+                // Diagonal
+                direction.row = rowDiff > 0 ? 1 : -1;
+                direction.col = colDiff > 0 ? 1 : -1;
+            }
         }
         
-        const firstCell = this.selectedCells[0];
-        const totalRowDiff = to.row - firstCell.row;
-        const totalColDiff = to.col - firstCell.col;
+        // Generate the snapped selection
+        const snappedCells = [];
+        let currentRow = start.row;
+        let currentCol = start.col;
         
-        if (totalRowDiff === 0 || totalColDiff === 0 || 
-            Math.abs(totalRowDiff) === Math.abs(totalColDiff)) {
-            return true;
+        while (true) {
+            snappedCells.push({ row: currentRow, col: currentCol });
+            
+            currentRow += direction.row;
+            currentCol += direction.col;
+            
+            // Check if we've reached or passed the end position
+            const passedRow = direction.row > 0 ? currentRow > end.row : 
+                            direction.row < 0 ? currentRow < end.row : true;
+            const passedCol = direction.col > 0 ? currentCol > end.col : 
+                            direction.col < 0 ? currentCol < end.col : true;
+            
+            if (passedRow && passedCol) {
+                break;
+            }
+            
+            // Stop if we're going out of bounds
+            if (currentRow < 0 || currentRow >= this.gridSize || 
+                currentCol < 0 || currentCol >= this.gridSize) {
+                break;
+            }
         }
         
-        return false;
+        return snappedCells;
     }
     
     updateSelectionDisplay() {
@@ -296,6 +335,7 @@ class WordSearchGame {
         this.checkForWord();
         this.clearSelection();
         this.isSelecting = false;
+        this.selectionStart = null;
     }
     
     clearSelection() {
