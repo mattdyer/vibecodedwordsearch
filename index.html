@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Search Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Word Search Game</h1>
+        </header>
+        
+        <main>
+            <section class="game-controls">
+                <div class="control-group">
+                    <label for="grid-size">Grid Size:</label>
+                    <select id="grid-size">
+                        <option value="10">10x10</option>
+                        <option value="15" selected>15x15</option>
+                        <option value="20">20x20</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="word-count">Number of Words:</label>
+                    <select id="word-count">
+                        <option value="5">5 Words</option>
+                        <option value="10" selected>10 Words</option>
+                        <option value="15">15 Words</option>
+                        <option value="20">20 Words</option>
+                    </select>
+                </div>
+                
+                <button id="generate-btn" class="btn-primary">Generate New Game</button>
+            </section>
+            
+            <section class="game-area">
+                <div class="game-board">
+                    <div id="grid-container" class="grid-container"></div>
+                </div>
+                
+                <div class="word-list">
+                    <h3>Words to Find:</h3>
+                    <ul id="words-container" class="words-list"></ul>
+                    <div class="game-stats">
+                        <p>Found: <span id="found-count">0</span> / <span id="total-count">0</span></p>
+                    </div>
+                </div>
+            </section>
+            
+            <div id="message" class="message"></div>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
